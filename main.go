@@ -34,7 +34,7 @@ func likeHandler(l eventual.Likes) http.HandlerFunc {
 	}
 }
 
-func feedHandler(post func(text, replyTo string) causal.Message) http.HandlerFunc {
+func feedHandler[T any](post func(text, replyTo string) T) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "POST only", http.StatusMethodNotAllowed)
@@ -67,7 +67,9 @@ func main() {
 	naiveLikesService := eventual.NewNaiveLikes(peersMap)
 	pnLikesService := eventual.NewPNLikes(nodeID, peersMap)
 	pnLikesService.StartAntiEntropy(time.Second)
+
 	naiveFeedService := causal.NewNaiveFeedReplica(nodeID, peersMap)
+	causalFeedService := causal.NewCausalFeedReplica(nodeID, peersMap)
 
 	peerApi := http.NewServeMux()
 	peerApi.HandleFunc("/peer/ping", func(w http.ResponseWriter, r *http.Request) {
@@ -76,6 +78,7 @@ func main() {
 	peerApi.HandleFunc("/peer/like", naiveLikesService.HandlePeerLike)
 	peerApi.HandleFunc("/peer/sync", pnLikesService.HandleSync)
 	peerApi.HandleFunc("/peer/feed", naiveFeedService.HandlePeerMessage)
+	peerApi.HandleFunc("/peer/feed-causal", causalFeedService.HandlePeerMessage)
 	go func() {
 		log.Fatal(http.ListenAndServe(":9090", peerApi))
 	}()
@@ -86,14 +89,16 @@ func main() {
 	})
 	clientApi.HandleFunc("/state", func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]any{
-			"nodeID": nodeID,
-			"peers":  prober.GetStatus(),
-			"likes":  map[string]int{"naive": naiveLikesService.Value(), "pn": pnLikesService.Value()},
-			"feed":   map[string]any{"naive": naiveFeedService.List()},
+			"nodeID":      nodeID,
+			"peers":       prober.GetStatus(),
+			"likes":       map[string]int{"naive": naiveLikesService.Value(), "pn": pnLikesService.Value()},
+			"feed":        map[string]any{"naive": naiveFeedService.List(), "causal": causalFeedService.List()},
+			"feedPending": causalFeedService.Pending(),
 		})
 	})
 	clientApi.HandleFunc("/likes/naive", likeHandler(naiveLikesService))
 	clientApi.HandleFunc("/likes/pn", likeHandler(pnLikesService))
 	clientApi.HandleFunc("/feed/naive", feedHandler(naiveFeedService.PostMessage))
+	clientApi.HandleFunc("/feed/causal", feedHandler(causalFeedService.PostMessage))
 	log.Fatal(http.ListenAndServe(":8080", cors(clientApi)))
 }

@@ -1,13 +1,14 @@
 export type PeerStatus = { ok: boolean; latency: number; error: string; checkedAt: string }
-export type ReplicaState = { nodeID: string; peers: Record<string, PeerStatus>; likes: Record<LikeStore, number>; feed: Record<FeedStore, FeedMessage[]> }
+export type ReplicaState = { nodeID: string; peers: Record<string, PeerStatus>; likes: Record<LikeStore, number>; feed: Record<FeedStore, FeedMessage[]>; feedPending: FeedMessage[] }
 export type LikeStore = 'naive' | 'pn'
 export type FeedMessage = {
   id: string
   created_by: string
   text: string
   replyTo: string
+  clock?: Record<string, number>
 }
-export type FeedStore = 'naive'
+export type FeedStore = 'naive' | 'causal'
 
 export async function fetchState(baseUrl: string): Promise<ReplicaState> {
   const res = await fetch(`${baseUrl}/state`)

@@ -1,8 +1,22 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { postFeed, type FeedStore } from '../lib/api'
+import { postFeed, type FeedMessage, type FeedStore } from '../lib/api'
 import { useNodeState } from '../lib/use-node-state'
 import type { Node } from '../lib/nodes'
+
+function waitingFor(m: FeedMessage, delivered: FeedMessage[]): string[] {
+  const have = new Map<string, number>()
+  for (const d of delivered) {
+    have.set(d.created_by, (have.get(d.created_by) ?? 0) + 1)
+  }
+  const missing: string[] = []
+  for (const [node, n] of Object.entries(m.clock ?? {})) {
+    const need = node === m.created_by ? n - 1 : n // its own number is itself
+    const got = have.get(node) ?? 0
+    if (got < need) missing.push(`${node}-${got + 1}`)
+  }
+  return missing
+}
 
 export function FeedCard({ node, store }: { node: Node; store: FeedStore }) {
   const queryClient = useQueryClient()
@@ -21,6 +35,7 @@ export function FeedCard({ node, store }: { node: Node; store: FeedStore }) {
 
   const messages = data?.feed[store] ?? []
   const position = new Map(messages.map((m, i) => [m.id, i]))
+  const pending = store === 'causal' ? (data?.feedPending ?? []) : []
 
   return (
     <div
@@ -67,6 +82,20 @@ export function FeedCard({ node, store }: { node: Node; store: FeedStore }) {
               )
             })}
           </ul>
+
+          {pending.length > 0 && (
+            <div className="space-y-1 rounded-lg border border-amber-300 bg-amber-50 p-2 text-sm dark:border-amber-900 dark:bg-amber-950/40">
+              <div className="text-xs font-semibold text-amber-700 dark:text-amber-400">Held back</div>
+              {pending.map((m) => (
+                <div key={m.id}>
+                  <span className="font-mono text-xs">{m.id}</span> {m.text}
+                  <div className="text-xs text-amber-700 dark:text-amber-400">
+                    waiting for {waitingFor(m, messages).join(', ')}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           <form
             className="space-y-2"
