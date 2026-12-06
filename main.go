@@ -8,6 +8,19 @@ import (
 	"os"
 )
 
+func cors(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func main() {
 	nodeID := os.Getenv("NODE_ID")
 
@@ -31,5 +44,5 @@ func main() {
 	clientApi.HandleFunc("/state", func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]any{"nodeID": nodeID, "peers": prober.GetStatus()})
 	})
-	log.Fatal(http.ListenAndServe(":8080", clientApi))
+	log.Fatal(http.ListenAndServe(":8080", cors(clientApi)))
 }
