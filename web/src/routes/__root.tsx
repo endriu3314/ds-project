@@ -4,10 +4,10 @@ import { NetworkPanel } from '../components/network-panel'
 
 export const Route = createRootRoute({
   component: () => (
-    <main className="p-4">
+    <main className="p-4 bg-white dark:bg-black dark:text-white">
       <h1 className="text-2xl font-bold">Replicas</h1>
 
-        <nav className="flex gap-2">
+        <nav className="flex gap-2 my-4">
             <Link to='/'>Overview</Link>
             <Link to='/likes'>Likes</Link>
         </nav>

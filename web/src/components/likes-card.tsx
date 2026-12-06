@@ -13,10 +13,12 @@ export function LikesCard({ node, store }: { node: Node; store: LikeStore }) {
       queryClient.invalidateQueries({ queryKey: ['state', node.id] }),
   })
 
-    return (
+  return (
     <div
       className={`flex flex-col items-center gap-4 rounded-xl border p-6 shadow-sm ${
-        isError ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-white'
+        isError
+          ? 'border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950/40'
+          : 'border-slate-200 bg-white dark:border-stone-800 dark:bg-stone-900'
       }`}
     >
       <h2 className="text-lg font-semibold">Replica {node.id.toUpperCase()}</h2>

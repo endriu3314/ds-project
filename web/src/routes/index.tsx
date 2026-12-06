@@ -8,7 +8,7 @@ export const Route = createFileRoute('/')({
 
 function RouteComponent() {
   return <div>
-    <div className="grid grid-cols-3">
+    <div className="grid grid-cols-3 gap-4">
       {NODES.map((n) => (
         <ReplicaCard key={n.id} node={n} />
       ))}
