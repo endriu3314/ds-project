@@ -1,5 +1,6 @@
 import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+import { NetworkPanel } from '../components/network-panel'
 
 export const Route = createRootRoute({
   component: () => (
@@ -12,6 +13,8 @@ export const Route = createRootRoute({
         </nav>
 
       <Outlet />
+
+      <NetworkPanel />
       <ReactQueryDevtools />
     </main>
   ),

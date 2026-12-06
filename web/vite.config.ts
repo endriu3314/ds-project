@@ -10,4 +10,14 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  server: {
+    proxy: {
+      '/toxiproxy': {
+        target: "http://localhost:8474",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/toxiproxy/, ''),
+        headers: { 'User-Agent': 'ds-project-dev-proxy' },
+      }
+    }
+  }
 })
