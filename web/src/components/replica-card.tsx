@@ -1,14 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
-import { fetchState } from '../lib/api'
 import type { Node } from '../lib/nodes'
+import { useNodeState } from '../lib/use-node-state'
 
 export function ReplicaCard({ node }: { node: Node }) {
-  const { data, isError } = useQuery({
-    queryKey: ['state', node.id],
-    queryFn: () => fetchState(node.url),
-    refetchInterval: 1000,
-    retry: false,
-  })
+  const { data, isError } = useNodeState(node)
 
   return (
     <div className={isError ? 'node down' : 'node'}>
