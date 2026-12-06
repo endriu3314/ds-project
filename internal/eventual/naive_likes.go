@@ -49,3 +49,12 @@ func (l *NaiveLikes) propagateToPeer(id, address string) {
 func (l *NaiveLikes) ReceiveLike() {
 	l.counter.Inc()
 }
+
+func (l *NaiveLikes) HandlePeerLike(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST only", http.StatusMethodNotAllowed)
+		return
+	}
+	l.ReceiveLike()
+	w.WriteHeader(http.StatusNoContent)
+}

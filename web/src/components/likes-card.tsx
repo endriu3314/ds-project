@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { postLike } from '../lib/api'
+import { postLike, type LikeStore } from '../lib/api'
 import { useNodeState } from '../lib/use-node-state'
 import type { Node } from '../lib/nodes'
 
-export function LikesCard({ node }: { node: Node }) {
+export function LikesCard({ node, store }: { node: Node; store: LikeStore }) {
   const queryClient = useQueryClient()
   const { data, isError } = useNodeState(node)
 
   const like = useMutation({
-    mutationFn: () => postLike(node.url),
+    mutationFn: () => postLike(node.url, store),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ['state', node.id] }),
   })
@@ -24,7 +24,7 @@ export function LikesCard({ node }: { node: Node }) {
         <b className="text-red-600">node not reachable</b>
       ) : (
         <>
-          <div className="text-6xl font-bold tabular-nums">{data?.likes ?? '…'}</div>
+          <div className="text-6xl font-bold tabular-nums">{data?.likes[store] ?? '…'}</div>
           <button
             onClick={() => like.mutate()}
             disabled={like.isPending}

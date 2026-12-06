@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 )
 
 func cors(next http.Handler) http.Handler {
@@ -22,6 +23,16 @@ func cors(next http.Handler) http.Handler {
 	})
 }
 
+func likeHandler(l eventual.Likes) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST only", http.StatusMethodNotAllowed)
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]int{"likes": l.Like()})
+	}
+}
+
 func main() {
 	nodeID := os.Getenv("NODE_ID")
 
@@ -31,21 +42,16 @@ func main() {
 	prober := peers.NewProber(peersMap)
 	prober.StartProber()
 
-	likesService := eventual.NewNaiveLikes(peersMap)
+	naiveLikesService := eventual.NewNaiveLikes(peersMap)
+	pnLikesService := eventual.NewPNLikes(nodeID, peersMap)
+	pnLikesService.StartAntiEntropy(time.Second)
 
 	peerApi := http.NewServeMux()
 	peerApi.HandleFunc("/peer/ping", func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]string{"from": nodeID})
 	})
-	peerApi.HandleFunc("/peer/like", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
-			http.Error(w, "POST only", http.StatusMethodNotAllowed)
-			return
-		}
-
-		likesService.ReceiveLike()
-		w.WriteHeader(http.StatusNoContent)
-	})
+	peerApi.HandleFunc("/peer/like", naiveLikesService.HandlePeerLike)
+	peerApi.HandleFunc("/peer/sync", pnLikesService.HandleSync)
 	go func() {
 		log.Fatal(http.ListenAndServe(":9090", peerApi))
 	}()
@@ -58,16 +64,10 @@ func main() {
 		json.NewEncoder(w).Encode(map[string]any{
 			"nodeID": nodeID,
 			"peers":  prober.GetStatus(),
-			"likes":  likesService.Value(),
+			"likes":  map[string]int{"naive": naiveLikesService.Value(), "pn": pnLikesService.Value()},
 		})
 	})
-	clientApi.HandleFunc("/like", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
-			http.Error(w, "POST only", http.StatusMethodNotAllowed)
-			return
-		}
-
-		json.NewEncoder(w).Encode(map[string]int{"likes": likesService.Like()})
-	})
+	clientApi.HandleFunc("/likes/naive", likeHandler(naiveLikesService))
+	clientApi.HandleFunc("/likes/pn", likeHandler(pnLikesService))
 	log.Fatal(http.ListenAndServe(":8080", cors(clientApi)))
 }
