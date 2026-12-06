@@ -1,0 +1,21 @@
+x-replica: &replica
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile.replica
+
+services:
+  node-a:
+    <<: *replica
+    environment:
+      - NODE_ID=a
+    ports: ["8081:8080"]
+  node-b:
+    <<: *replica
+    environment:
+      - NODE_ID=b
+    ports: ["8082:8080"]
+  node-c:
+    <<: *replica
+    environment:
+      - NODE_ID=c
+    ports: ["8083:8080"]
