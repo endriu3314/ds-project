@@ -1,6 +1,7 @@
 package main
 
 import (
+	"ds-project/internal/eventual"
 	"ds-project/internal/peers"
 	"encoding/json"
 	"log"
@@ -26,12 +27,24 @@ func main() {
 
 	log.Println("Node ID:", nodeID)
 
-	prober := peers.NewProber(peers.ParsePeers(os.Getenv("PEERS")))
+	peersMap := peers.ParsePeers(os.Getenv("PEERS"))
+	prober := peers.NewProber(peersMap)
 	prober.StartProber()
+
+	likesService := eventual.NewNaiveLikes(peersMap)
 
 	peerApi := http.NewServeMux()
 	peerApi.HandleFunc("/peer/ping", func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]string{"from": nodeID})
+	})
+	peerApi.HandleFunc("/peer/like", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST only", http.StatusMethodNotAllowed)
+			return
+		}
+
+		likesService.ReceiveLike()
+		w.WriteHeader(http.StatusNoContent)
 	})
 	go func() {
 		log.Fatal(http.ListenAndServe(":9090", peerApi))
@@ -42,7 +55,19 @@ func main() {
 		w.Write([]byte("ok"))
 	})
 	clientApi.HandleFunc("/state", func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(map[string]any{"nodeID": nodeID, "peers": prober.GetStatus()})
+		json.NewEncoder(w).Encode(map[string]any{
+			"nodeID": nodeID,
+			"peers":  prober.GetStatus(),
+			"likes":  likesService.Value(),
+		})
+	})
+	clientApi.HandleFunc("/like", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST only", http.StatusMethodNotAllowed)
+			return
+		}
+
+		json.NewEncoder(w).Encode(map[string]int{"likes": likesService.Like()})
 	})
 	log.Fatal(http.ListenAndServe(":8080", cors(clientApi)))
 }
