@@ -4,18 +4,27 @@ x-replica: &replica
     dockerfile: deploy/Dockerfile.replica
 
 services:
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy
+    command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
+    volumes: ["./toxiproxy.json:/config/toxiproxy.json"]
+    ports: ["8474:8474"]
+
   node-a:
     <<: *replica
     environment:
       - NODE_ID=a
+      - PEERS=b=toxiproxy:19012,c=toxiproxy:19013
     ports: ["8081:8080"]
   node-b:
     <<: *replica
     environment:
       - NODE_ID=b
+      - PEERS=a=toxiproxy:19021,c=toxiproxy:19023
     ports: ["8082:8080"]
   node-c:
     <<: *replica
     environment:
       - NODE_ID=c
+      - PEERS=a=toxiproxy:19031,b=toxiproxy:19032
     ports: ["8083:8080"]

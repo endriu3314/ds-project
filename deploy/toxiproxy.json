@@ -1,0 +1,8 @@
+[
+  {"name":"a-b-peer","listen":"0.0.0.0:19012","upstream":"node-b:9090","enabled":true},
+  {"name":"a-c-peer","listen":"0.0.0.0:19013","upstream":"node-c:9090","enabled":true},
+  {"name":"b-a-peer","listen":"0.0.0.0:19021","upstream":"node-a:9090","enabled":true},
+  {"name":"b-c-peer","listen":"0.0.0.0:19023","upstream":"node-c:9090","enabled":true},
+  {"name":"c-a-peer","listen":"0.0.0.0:19031","upstream":"node-a:9090","enabled":true},
+  {"name":"c-b-peer","listen":"0.0.0.0:19032","upstream":"node-b:9090","enabled":true}
+]

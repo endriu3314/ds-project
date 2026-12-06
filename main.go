@@ -1,6 +1,7 @@
 package main
 
 import (
+	"ds-project/internal/peers"
 	"encoding/json"
 	"log"
 	"net/http"
@@ -12,12 +13,23 @@ func main() {
 
 	log.Println("Node ID:", nodeID)
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+	prober := peers.NewProber(peers.ParsePeers(os.Getenv("PEERS")))
+	prober.StartProber()
+
+	peerApi := http.NewServeMux()
+	peerApi.HandleFunc("/peer/ping", func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(map[string]string{"from": nodeID})
+	})
+	go func() {
+		log.Fatal(http.ListenAndServe(":9090", peerApi))
+	}()
+
+	clientApi := http.NewServeMux()
+	clientApi.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("ok"))
 	})
-	mux.HandleFunc("/state", func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(map[string]any{"nodeID": nodeID})
+	clientApi.HandleFunc("/state", func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(map[string]any{"nodeID": nodeID, "peers": prober.GetStatus()})
 	})
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	log.Fatal(http.ListenAndServe(":8080", clientApi))
 }
