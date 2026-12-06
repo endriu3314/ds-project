@@ -1,5 +1,6 @@
 import type { Node } from '../lib/nodes'
 import { useNodeState } from '../lib/use-node-state'
+import { RaftBadge } from './raft-badge'
 
 export function ReplicaCard({ node }: { node: Node }) {
   const { data, isError } = useNodeState(node)
@@ -14,7 +15,10 @@ export function ReplicaCard({ node }: { node: Node }) {
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Replica {node.id.toUpperCase()}</h2>
+        <div className="flex flex-col">
+          <h2 className="text-lg font-semibold">Replica {node.id.toUpperCase()}</h2>
+          <RaftBadge raft={data?.raft} />
+        </div>
         <span
           className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
             isError

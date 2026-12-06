@@ -4,6 +4,7 @@ import (
 	"ds-project/internal/causal"
 	"ds-project/internal/eventual"
 	"ds-project/internal/peers"
+	"ds-project/internal/raft"
 	"encoding/json"
 	"log"
 	"net/http"
@@ -71,6 +72,24 @@ func main() {
 	naiveFeedService := causal.NewNaiveFeedReplica(nodeID, peersMap)
 	causalFeedService := causal.NewCausalFeedReplica(nodeID, peersMap)
 
+	raftPeers, err := raft.ParseRaftPeers(os.Getenv("RAFT_PEERS"))
+	if err != nil {
+		log.Fatalf("RAFT_PEERS: %v", err)
+	}
+
+	raftBind := ":7000"
+
+	raftNode, err := raft.NewNode(raft.Config{
+		ID:          nodeID,
+		BindAddress: raftBind,
+		Advertise:   os.Getenv("RAFT_ADDR"),
+		Peers:       raftPeers,
+		StartNode:   os.Getenv("RAFT_BOOTSTRAP") == "true",
+	})
+	if err != nil {
+		log.Fatalf("raft.NewNode: %v", err)
+	}
+
 	peerApi := http.NewServeMux()
 	peerApi.HandleFunc("/peer/ping", func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]string{"from": nodeID})
@@ -94,6 +113,7 @@ func main() {
 			"likes":       map[string]int{"naive": naiveLikesService.Value(), "pn": pnLikesService.Value()},
 			"feed":        map[string]any{"naive": naiveFeedService.List(), "causal": causalFeedService.List()},
 			"feedPending": causalFeedService.Pending(),
+			"raft":        raftNode.Status(),
 		})
 	})
 	clientApi.HandleFunc("/likes/naive", likeHandler(naiveLikesService))

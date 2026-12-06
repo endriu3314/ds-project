@@ -1,5 +1,5 @@
 export type PeerStatus = { ok: boolean; latency: number; error: string; checkedAt: string }
-export type ReplicaState = { nodeID: string; peers: Record<string, PeerStatus>; likes: Record<LikeStore, number>; feed: Record<FeedStore, FeedMessage[]>; feedPending: FeedMessage[] }
+export type ReplicaState = { nodeID: string; peers: Record<string, PeerStatus>; likes: Record<LikeStore, number>; feed: Record<FeedStore, FeedMessage[]>; feedPending: FeedMessage[]; raft: RaftStatus }
 export type LikeStore = 'naive' | 'pn'
 export type FeedMessage = {
   id: string
@@ -9,6 +9,13 @@ export type FeedMessage = {
   clock?: Record<string, number>
 }
 export type FeedStore = 'naive' | 'causal'
+export type RaftStatus = {
+  state: "Leader" | "Follower" | "Cadidate" | "Shutdown" | string
+  term: number
+  leaderId: string
+  commitIndex: number
+  appliedIndex: number
+}
 
 export async function fetchState(baseUrl: string): Promise<ReplicaState> {
   const res = await fetch(`${baseUrl}/state`)

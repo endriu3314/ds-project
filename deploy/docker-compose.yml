@@ -15,16 +15,23 @@ services:
     environment:
       - NODE_ID=a
       - PEERS=b=toxiproxy:19012,c=toxiproxy:19013
+      - RAFT_ADDR=node-a:7000
+      - RAFT_PEERS=b=node-b:7000@toxiproxy:19112,c=node-c:7000@toxiproxy:19113
+      - RAFT_BOOTSTRAP=true
     ports: ["8081:8080"]
   node-b:
     <<: *replica
     environment:
       - NODE_ID=b
       - PEERS=a=toxiproxy:19021,c=toxiproxy:19023
+      - RAFT_ADDR=node-b:7000
+      - RAFT_PEERS=a=node-a:7000@toxiproxy:19121,c=node-c:7000@toxiproxy:19123
     ports: ["8082:8080"]
   node-c:
     <<: *replica
     environment:
       - NODE_ID=c
       - PEERS=a=toxiproxy:19031,b=toxiproxy:19032
+      - RAFT_ADDR=node-c:7000
+      - RAFT_PEERS=a=node-a:7000@toxiproxy:19131,b=node-b:7000@toxiproxy:19132
     ports: ["8083:8080"]
