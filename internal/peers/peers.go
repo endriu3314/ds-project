@@ -3,6 +3,7 @@ package peers
 import (
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -16,6 +17,7 @@ type Status struct {
 type Prober struct {
 	addresses map[string]string
 	client    *http.Client
+	mu        sync.RWMutex
 	status    map[string]Status
 }
 
@@ -58,12 +60,17 @@ func (p *Prober) startLoop(id, address string) {
 			status.Latency = time.Since(start).Milliseconds()
 		}
 
+		p.mu.Lock()
 		p.status[id] = status
+		p.mu.Unlock()
 		time.Sleep(time.Second)
 	}
 }
 
 func (p *Prober) GetStatus() map[string]Status {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+
 	out := make(map[string]Status)
 	for k, v := range p.status {
 		out[k] = v
