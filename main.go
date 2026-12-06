@@ -1,6 +1,7 @@
 package main
 
 import (
+	"ds-project/internal/causal"
 	"ds-project/internal/eventual"
 	"ds-project/internal/peers"
 	"encoding/json"
@@ -33,6 +34,27 @@ func likeHandler(l eventual.Likes) http.HandlerFunc {
 	}
 }
 
+func feedHandler(post func(text, replyTo string) causal.Message) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST only", http.StatusMethodNotAllowed)
+			return
+		}
+
+		var in struct {
+			Text    string `json:"text"`
+			ReplyTo string `json:"replyTo"`
+		}
+
+		if err := json.NewDecoder(r.Body).Decode(&in); err != nil || in.Text == "" {
+			http.Error(w, `need {"text": "..."}`, http.StatusBadRequest)
+			return
+		}
+
+		json.NewEncoder(w).Encode(post(in.Text, in.ReplyTo))
+	}
+}
+
 func main() {
 	nodeID := os.Getenv("NODE_ID")
 
@@ -45,6 +67,7 @@ func main() {
 	naiveLikesService := eventual.NewNaiveLikes(peersMap)
 	pnLikesService := eventual.NewPNLikes(nodeID, peersMap)
 	pnLikesService.StartAntiEntropy(time.Second)
+	naiveFeedService := causal.NewNaiveFeedReplica(nodeID, peersMap)
 
 	peerApi := http.NewServeMux()
 	peerApi.HandleFunc("/peer/ping", func(w http.ResponseWriter, r *http.Request) {
@@ -52,6 +75,7 @@ func main() {
 	})
 	peerApi.HandleFunc("/peer/like", naiveLikesService.HandlePeerLike)
 	peerApi.HandleFunc("/peer/sync", pnLikesService.HandleSync)
+	peerApi.HandleFunc("/peer/feed", naiveFeedService.HandlePeerMessage)
 	go func() {
 		log.Fatal(http.ListenAndServe(":9090", peerApi))
 	}()
@@ -65,9 +89,11 @@ func main() {
 			"nodeID": nodeID,
 			"peers":  prober.GetStatus(),
 			"likes":  map[string]int{"naive": naiveLikesService.Value(), "pn": pnLikesService.Value()},
+			"feed":   map[string]any{"naive": naiveFeedService.List()},
 		})
 	})
 	clientApi.HandleFunc("/likes/naive", likeHandler(naiveLikesService))
 	clientApi.HandleFunc("/likes/pn", likeHandler(pnLikesService))
+	clientApi.HandleFunc("/feed/naive", feedHandler(naiveFeedService.PostMessage))
 	log.Fatal(http.ListenAndServe(":8080", cors(clientApi)))
 }

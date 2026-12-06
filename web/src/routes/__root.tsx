@@ -10,6 +10,7 @@ export const Route = createRootRoute({
         <nav className="flex gap-2 my-4">
             <Link to='/'>Overview</Link>
             <Link to='/likes'>Likes</Link>
+            <Link to='/feed'>Feed</Link>
         </nav>
 
       <Outlet />
