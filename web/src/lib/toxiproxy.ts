@@ -7,6 +7,8 @@ const TOXICS = [
   { name: 'blackhole_down', stream: 'downstream' },
 ] as const
 
+export const SLOW_MS = 8000
+
 export async function fetchProxies(): Promise<Proxy[]> {
   const res = await fetch(`${BASE}/proxies`)
   if (!res.ok) throw new Error(`toxiproxy: ${res.status}`)
@@ -47,4 +49,29 @@ export async function healLink(name: string) {
     })
     if (!res.ok && res.status !== 404) throw new Error(`heal failed: ${res.status}`)
   }
+}
+
+export function isSlow(p: Proxy) {
+  return p.toxics.some((t) => t.name === 'slow_up')
+}
+
+export async function slowLink(name: string) {
+  const res = await fetch(`${BASE}/proxies/${name}/toxics`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'slow_up',
+      type: 'latency',
+      stream: 'upstream',
+      attributes: { latency: SLOW_MS },
+    }),
+  })
+  if (!res.ok) throw new Error(`slow failed: ${res.status}`)
+}
+
+export async function unslowLink(name: string) {
+  const res = await fetch(`${BASE}/proxies/${name}/toxics/slow_up`, {
+    method: 'DELETE',
+  })
+  if (!res.ok && res.status !== 404) throw new Error(`unslow failed: ${res.status}`)
 }
