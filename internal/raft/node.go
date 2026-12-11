@@ -125,7 +125,7 @@ func (n *Node) Shutdown() {
 	n.transport.Close()
 }
 
-type Status struct {
+type RaftStatus struct {
 	State        string `json:"state"`
 	Term         uint64 `json:"term"`
 	LeaderID     string `json:"leaderId"`
@@ -133,12 +133,12 @@ type Status struct {
 	AppliedIndex uint64 `json:"appliedIndex"`
 }
 
-func (n *Node) Status() Status {
+func (n *Node) Status() RaftStatus {
 	_, leaderID := n.Raft.LeaderWithID()
 	stats := n.Raft.Stats()
 	term, _ := strconv.ParseUint(stats["term"], 10, 64)
 	commit, _ := strconv.ParseUint(stats["commit_index"], 10, 64)
-	return Status{
+	return RaftStatus{
 		State:        n.Raft.State().String(),
 		Term:         term,
 		LeaderID:     string(leaderID),

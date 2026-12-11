@@ -90,6 +90,8 @@ func main() {
 		log.Fatalf("raft.NewNode: %v", err)
 	}
 
+	forwardService := raft.NewForwarder(raftNode, peersMap)
+
 	peerApi := http.NewServeMux()
 	peerApi.HandleFunc("/peer/ping", func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]string{"from": nodeID})
@@ -98,6 +100,7 @@ func main() {
 	peerApi.HandleFunc("/peer/sync", pnLikesService.HandleSync)
 	peerApi.HandleFunc("/peer/feed", naiveFeedService.HandlePeerMessage)
 	peerApi.HandleFunc("/peer/feed-causal", causalFeedService.HandlePeerMessage)
+	peerApi.HandleFunc("/peer/raft/forward", forwardService.PeerApplyHandler)
 	go func() {
 		log.Fatal(http.ListenAndServe(":9090", peerApi))
 	}()
@@ -120,5 +123,8 @@ func main() {
 	clientApi.HandleFunc("/likes/pn", likeHandler(pnLikesService))
 	clientApi.HandleFunc("/feed/naive", feedHandler(naiveFeedService.PostMessage))
 	clientApi.HandleFunc("/feed/causal", feedHandler(causalFeedService.PostMessage))
+	clientApi.HandleFunc("/seats/raft", forwardService.ReadHandler())
+	clientApi.HandleFunc("/seats/raft/book", forwardService.ReserveAndReleaseHandler(raft.OpBook))
+	clientApi.HandleFunc("/seats/release", forwardService.ReserveAndReleaseHandler(raft.OpRelease))
 	log.Fatal(http.ListenAndServe(":8080", cors(clientApi)))
 }
