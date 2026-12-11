@@ -126,5 +126,7 @@ func main() {
 	clientApi.HandleFunc("/seats/raft", forwardService.ReadHandler())
 	clientApi.HandleFunc("/seats/raft/book", forwardService.ReserveAndReleaseHandler(raft.OpBook))
 	clientApi.HandleFunc("/seats/release", forwardService.ReserveAndReleaseHandler(raft.OpRelease))
+	clientApi.HandleFunc("/seats/naive", forwardService.NaiveReadHandler())
+	clientApi.HandleFunc("/seats/naive/book", forwardService.NaiveBookHandler())
 	log.Fatal(http.ListenAndServe(":8080", cors(clientApi)))
 }

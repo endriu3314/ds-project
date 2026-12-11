@@ -108,3 +108,27 @@ func (f *Forwarder) PeerApplyHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(result)
 }
+
+func (f *Forwarder) NaiveBook(seat, user string, gap time.Duration) (Result, error) {
+	read, err := f.Submit(Command{Operation: OpRead})
+	if err != nil {
+		return Result{}, err
+	}
+	if owner := read.Seats[seat].Owner; owner != "" {
+		return Result{
+			Status: "taken",
+			Seat:   seat,
+			Owner:  owner,
+			Term:   read.Term,
+			Index:  read.Index,
+		}, nil
+	}
+
+	time.Sleep(gap)
+
+	return f.Submit(Command{
+		Operation: OpSet,
+		Seat:      seat,
+		User:      user,
+	})
+}
