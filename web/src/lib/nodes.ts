@@ -5,3 +5,9 @@ export const NODES = [
 ] as const;
 
 export type Node = (typeof NODES)[number];
+
+const AUTHORS: Record<string, string> = { a: "Alice", b: "Bob", c: "Carol" };
+
+export function authorName(nodeId: string): string {
+  return AUTHORS[nodeId] ?? nodeId;
+}
