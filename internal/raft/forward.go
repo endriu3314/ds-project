@@ -116,11 +116,12 @@ func (f *Forwarder) NaiveBook(seat, user string, gap time.Duration) (Result, err
 	}
 	if owner := read.Seats[seat].Owner; owner != "" {
 		return Result{
-			Status: "taken",
-			Seat:   seat,
-			Owner:  owner,
-			Term:   read.Term,
-			Index:  read.Index,
+			Status:  "taken",
+			Seat:    seat,
+			Owner:   owner,
+			Version: read.Seats[seat].Version,
+			Term:    read.Term,
+			Index:   read.Index,
 		}, nil
 	}
 

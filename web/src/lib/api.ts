@@ -43,3 +43,33 @@ export async function postFeed(
   if (!res.ok) throw new Error(`post failed: ${res.status}`)
   return res.json()
 }
+
+export type SeatStore = 'naive' | 'raft'
+export type SeatResult = {
+  status: string
+  seat: string
+  owner: string
+  version: number
+  seats: Record<string, { owner: string; version: number }> | null
+  error: string
+  term: number
+  index: number
+  duplicate: boolean
+  replica: string
+}
+export const SEAT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6']
+
+// GET when body is undefined, POST otherwise.
+// Throws Error("timeout" | "no-leader" | "unreachable" | <server message>).
+export async function seatFetch(baseUrl: string, path: string, body?: object): Promise<SeatResult> {
+  const res = await fetch(baseUrl + path, body && {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).catch(() => {
+    throw new Error('unreachable')
+  })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`)
+  return json
+}

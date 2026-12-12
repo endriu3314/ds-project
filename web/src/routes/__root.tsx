@@ -11,6 +11,7 @@ export const Route = createRootRoute({
             <Link to='/'>Overview</Link>
             <Link to='/likes'>Likes</Link>
             <Link to='/feed'>Feed</Link>
+            <Link to='/seats'>Seats</Link>
         </nav>
 
       <Outlet />
