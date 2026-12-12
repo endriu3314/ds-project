@@ -24,10 +24,14 @@ export type RaftStatus = {
   appliedIndex: number;
 };
 
-export async function fetchState(baseUrl: string): Promise<ReplicaState> {
+export type NodeState = ReplicaState & { httpStatus: number; latencyMs: number };
+
+export async function fetchState(baseUrl: string): Promise<NodeState> {
+  const start = performance.now();
   const res = await fetch(`${baseUrl}/state`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  const state: ReplicaState = await res.json();
+  return { ...state, httpStatus: res.status, latencyMs: Math.round(performance.now() - start) };
 }
 
 export async function postLike(baseUrl: string, store: LikeStore): Promise<{ likes: number }> {
