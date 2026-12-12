@@ -1,17 +1,17 @@
-import type { Node } from '../lib/nodes'
-import { useNodeState } from '../lib/use-node-state'
-import { RaftBadge } from './raft-badge'
+import type { Node } from "../lib/nodes";
+import { useNodeState } from "../lib/use-node-state";
+import { RaftBadge } from "./raft-badge";
 
 export function ReplicaCard({ node }: { node: Node }) {
-  const { data, isError } = useNodeState(node)
-  const peers = Object.entries(data?.peers ?? {})
+  const { data, isError } = useNodeState(node);
+  const peers = Object.entries(data?.peers ?? {});
 
   return (
     <section
       className={`rounded-xl border p-4 shadow-sm ${
         isError
-          ? 'border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950/40'
-          : 'border-slate-200 bg-white dark:border-stone-800 dark:bg-stone-900'
+          ? "border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950/40"
+          : "border-slate-200 bg-white dark:border-stone-800 dark:bg-stone-900"
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -22,11 +22,11 @@ export function ReplicaCard({ node }: { node: Node }) {
         <span
           className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
             isError
-              ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
-              : 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300'
+              ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
+              : "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300"
           }`}
         >
-          {isError ? 'down' : 'up'}
+          {isError ? "down" : "up"}
         </span>
       </div>
 
@@ -43,11 +43,11 @@ export function ReplicaCard({ node }: { node: Node }) {
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                         peer.ok
-                          ? 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300'
-                          : 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
+                          ? "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300"
+                          : "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
                       }`}
                     >
-                      {peer.ok ? `ok, ${peer.latency} ms` : 'unreachable'}
+                      {peer.ok ? `ok, ${peer.latency} ms` : "unreachable"}
                     </span>
                   </div>
                 ))}
@@ -61,5 +61,5 @@ export function ReplicaCard({ node }: { node: Node }) {
         )
       )}
     </section>
-  )
+  );
 }

@@ -1,7 +1,7 @@
 export const NODES = [
-  { id: 'a', url: 'http://localhost:8081' },
-  { id: 'b', url: 'http://localhost:8082' },
-  { id: 'c', url: 'http://localhost:8083' },
-] as const
+  { id: "a", url: "http://localhost:8081" },
+  { id: "b", url: "http://localhost:8082" },
+  { id: "c", url: "http://localhost:8083" },
+] as const;
 
-export type Node = (typeof NODES)[number]
+export type Node = (typeof NODES)[number];
