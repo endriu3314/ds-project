@@ -44,9 +44,14 @@ function Section({
 function LinkPill({ link, rttMs }: { link?: Proxy; rttMs?: number }) {
   if (!link) return <span className="font-mono text-xs text-slate-400">–</span>;
   if (isCut(link)) return <span className={tones.bad}>cut</span>;
-  const delay = link.toxics.find((t) => t.name === "slow_up")?.attributes?.latency;
-  const ms = delay ?? rttMs;
-  return <span className={tones.open}>{ms != null ? `open · ${ms} ms` : "open"}</span>;
+  const slow = link.toxics.find((t) => t.name === "slow_up")?.attributes;
+  const label =
+    rttMs != null
+      ? `open · ${rttMs} ms`
+      : slow?.latency != null
+        ? `open · ${slow.latency}${slow.jitter ? `±${slow.jitter}` : ""} ms`
+        : "open";
+  return <span className={tones.open}>{label}</span>;
 }
 
 function ago(ms: number) {
@@ -142,10 +147,7 @@ export function ReplicaCard({ node }: { node: Node }) {
             </Row>
             {others.map((o) => (
               <Row key={o} label={`raft → ${o}`}>
-                <LinkPill
-                  link={linkTo(o, "raft")}
-                  rttMs={peers[o]?.ok ? peers[o].latency : undefined}
-                />
+                <LinkPill link={linkTo(o, "raft")} />
               </Row>
             ))}
           </Section>
