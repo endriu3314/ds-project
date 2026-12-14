@@ -41,7 +41,7 @@ func NewNaiveFeedReplica(self string, peers map[string]string) *NaiveFeedReplica
 	return &NaiveFeedReplica{
 		feed:   NewNaiveFeed(self),
 		peers:  peers,
-		client: &http.Client{Timeout: 5 * time.Second},
+		client: &http.Client{Timeout: 10 * time.Second},
 	}
 }
 

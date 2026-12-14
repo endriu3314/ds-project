@@ -153,7 +153,7 @@ export function ConnectionCard({ links, selected, onSelect }: Props) {
         <input
           type="range"
           min={0}
-          max={5000}
+          max={15000}
           step={50}
           value={latency}
           disabled={!selected}

@@ -32,7 +32,7 @@ func NewPNLikes(self string, peers map[string]string) *PNLikes {
 		counter: NewPNCounter(self),
 		peers:   peers,
 		ids:     ids,
-		client:  &http.Client{Timeout: 5 * time.Second},
+		client:  &http.Client{Timeout: 10 * time.Second},
 	}
 }
 

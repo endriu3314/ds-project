@@ -15,7 +15,7 @@ type NaiveLikes struct {
 func NewNaiveLikes(peers map[string]string) *NaiveLikes {
 	return &NaiveLikes{
 		peers:  peers,
-		client: &http.Client{Timeout: 5 * time.Second},
+		client: &http.Client{Timeout: 10 * time.Second},
 	}
 }
 

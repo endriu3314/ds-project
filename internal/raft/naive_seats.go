@@ -29,7 +29,7 @@ func NewNaiveSeats(self string, peers map[string]string) *NaiveSeats {
 		self:   self,
 		seats:  map[string]Seat{},
 		peers:  peers,
-		client: &http.Client{Timeout: 5 * time.Second},
+		client: &http.Client{Timeout: 10 * time.Second},
 	}
 }
 

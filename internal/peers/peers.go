@@ -35,7 +35,7 @@ func ParsePeers(s string) map[string]string {
 func NewProber(addreses map[string]string) *Prober {
 	return &Prober{
 		addresses: addreses,
-		client:    &http.Client{Timeout: 5 * time.Second},
+		client:    &http.Client{Timeout: 10 * time.Second},
 		status:    map[string]Status{},
 	}
 }

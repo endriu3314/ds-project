@@ -28,7 +28,7 @@ func NewForwarder(node *Node, peers map[string]string) *Forwarder {
 		node:    node,
 		peers:   peers,
 		timeout: 5 * time.Second,
-		client:  &http.Client{Timeout: 5 * time.Second},
+		client:  &http.Client{Timeout: 10 * time.Second},
 	}
 }
 
