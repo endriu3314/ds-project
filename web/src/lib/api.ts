@@ -6,6 +6,7 @@ export type ReplicaState = {
   feed: Record<FeedStore, FeedMessage[]>;
   feedPending: FeedMessage[];
   raft: RaftStatus;
+  seats: { naive: Record<string, { owner: string; version: number }> };
 };
 export type LikeStore = "naive" | "pn";
 export type FeedMessage = {

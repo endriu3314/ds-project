@@ -10,7 +10,6 @@ import (
 
 const (
 	OpBook    = "book_seat"
-	OpSet     = "set_seat" // UNSAFE
 	OpRelease = "release_seat"
 	OpRead    = "read"
 )
@@ -91,10 +90,6 @@ func (f *SeatFSM) Apply(log *raft.Log) interface{} {
 		} else {
 			r.Status = "taken"
 		}
-	case OpSet:
-		cur = Seat{Owner: cmd.User, Version: cur.Version + 1}
-		f.seats[cmd.Seat] = cur
-		r.Status = "ok"
 	case OpRelease:
 		cur = Seat{Owner: "", Version: cur.Version + 1}
 		f.seats[cmd.Seat] = cur
@@ -180,14 +175,3 @@ func (s *seatSnapshot) Persist(sink raft.SnapshotSink) error {
 func (s *seatSnapshot) Release() {}
 
 var _ raft.FSM = (*SeatFSM)(nil)
-
-func (f *SeatFSM) LocalSeats() map[string]Seat {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-
-	out := make(map[string]Seat, len(f.seats))
-	for k, v := range f.seats {
-		out[k] = v
-	}
-	return out
-}

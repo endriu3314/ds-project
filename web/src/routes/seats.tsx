@@ -5,7 +5,7 @@ import type { SeatStore } from "../lib/api";
 
 const notes: Record<SeatStore, string> = {
   naive:
-    "Each replica books on its own copy, then tells the others. Click a free seat to book, your own seat to select it.",
+    "Each replica books on its own copy, then tells the others without waiting. Concurrent bookings can leave replicas disagreeing for good. Click a free seat to book, your own seat to select it.",
   raft: "One leader orders every booking; a seat can be sold only once. Click a free seat to book, your own seat to select it.",
 };
 

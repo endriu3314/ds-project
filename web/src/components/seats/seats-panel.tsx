@@ -139,7 +139,7 @@ export function SeatsPanel({ store }: { store: SeatStore }) {
         node,
         action: "release" as const,
         seat,
-        send: () => seatFetch(node.url, "/seats/release", { seat }),
+        send: () => seatFetch(node.url, `/seats/${store}/release`, { seat }),
       },
     ]);
   };
